@@ -1,0 +1,6 @@
+{
+  "name": "Stasiun Besar B Jakartagudang",
+  "description": "Sistem Informasi, Manajemen SDM & Pengawasan Operasional Stasiun Besar B Jakartagudang (JAKG)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
