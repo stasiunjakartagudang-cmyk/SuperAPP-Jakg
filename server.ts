@@ -104,15 +104,56 @@ let syncedJadwalData = {
   lastSynced: new Date().toISOString(),
   sourceUrl: "https://opt-dl-dr-jakartagudang-iota.vercel.app/",
   data: [
-    { id: '1', noKa: 'KA 2701', namaKa: 'Barang Container', relasi: 'JAKG - SBY Pasar Turi', jamBerangkat: '08:15 WIB', jamDatang: '-' },
-    { id: '2', noKa: 'KA 2702', namaKa: 'Barang Container', relasi: 'SBY Pasar Turi - JAKG', jamBerangkat: '-', jamDatang: '07:30 WIB' },
-    { id: '3', noKa: 'KA 2724', namaKa: 'Semen Indocement', relasi: 'Arjawinangun - JAKG', jamBerangkat: '-', jamDatang: '09:40 WIB' },
-    { id: '4', noKa: 'KA 2725', namaKa: 'Semen Indocement', relasi: 'JAKG - Arjawinangun', jamBerangkat: '10:15 WIB', jamDatang: '-' },
-    { id: '5', noKa: 'KA 2710', namaKa: 'Parcel Tengah', relasi: 'JAKG - Malang', jamBerangkat: '11:30 WIB', jamDatang: '-' },
-    { id: '6', noKa: 'KA 2711', namaKa: 'Parcel Tengah', relasi: 'Malang - JAKG', jamBerangkat: '-', jamDatang: '12:45 WIB' },
-    { id: '7', noKa: 'KA 2732', namaKa: 'BBM Pertamina', relasi: 'Bungrasih - JAKG', jamBerangkat: '-', jamDatang: '14:20 WIB' },
-    { id: '8', noKa: 'KA 2740', namaKa: 'Peti Kemas Fast', relasi: 'JAKG - Kalimas', jamBerangkat: '16:00 WIB', jamDatang: '-' },
-    { id: '9', noKa: 'KA 2755', namaKa: 'Batu Bara Logistik', relasi: 'Kertapati - JAKG', jamBerangkat: '-', jamDatang: '18:30 WIB' }
+    // SENIN
+    { id: '1', noKa: 'KA 2701', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Surabaya Pasarturi (SBI)', jamBerangkat: '04:30 WIB', jamDatang: '-', hari: 'Senin' },
+    { id: '2', noKa: 'KA 2702', namaKa: 'Container Peti Kemas', relasi: 'Surabaya Pasarturi (SBI) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '06:15 WIB', hari: 'Senin' },
+    { id: '3', noKa: 'KA 2703', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Kalimas (KLM)', jamBerangkat: '08:15 WIB', jamDatang: '-', hari: 'Senin' },
+    { id: '4', noKa: 'KA 2704', namaKa: 'Container Peti Kemas', relasi: 'Kalimas (KLM) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '10:00 WIB', hari: 'Senin' },
+    { id: '5', noKa: 'KA 2721', namaKa: 'Semen Indocement', relasi: 'Arjawinangun (AWN) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '12:30 WIB', hari: 'Senin' },
+    { id: '6', noKa: 'KA 2722', namaKa: 'Semen Indocement', relasi: 'Jakarta Gudang (JAKG) - Arjawinangun (AWN)', jamBerangkat: '14:15 WIB', jamDatang: '-', hari: 'Senin' },
+    { id: '7', noKa: 'KA 2711', namaKa: 'Parcel Logistik Tengah', relasi: 'Jakarta Gudang (JAKG) - Malang (ML)', jamBerangkat: '16:00 WIB', jamDatang: '-', hari: 'Senin' },
+
+    // SELASA
+    { id: '8', noKa: 'KA 2705', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Surabaya Pasarturi (SBI)', jamBerangkat: '05:00 WIB', jamDatang: '-', hari: 'Selasa' },
+    { id: '9', noKa: 'KA 2706', namaKa: 'Container Peti Kemas', relasi: 'Surabaya Pasarturi (SBI) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '07:30 WIB', hari: 'Selasa' },
+    { id: '10', noKa: 'KA 2723', namaKa: 'Semen Indocement', relasi: 'Arjawinangun (AWN) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '10:15 WIB', hari: 'Selasa' },
+    { id: '11', noKa: 'KA 2724', namaKa: 'Semen Indocement', relasi: 'Jakarta Gudang (JAKG) - Arjawinangun (AWN)', jamBerangkat: '11:45 WIB', jamDatang: '-', hari: 'Selasa' },
+    { id: '12', noKa: 'KA 2713', namaKa: 'Parcel Logistik Tengah', relasi: 'Malang (ML) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '15:20 WIB', hari: 'Selasa' },
+    { id: '13', noKa: 'KA 2731', namaKa: 'BBM Pertamina Logistik', relasi: 'Bungamas - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '18:45 WIB', hari: 'Selasa' },
+
+    // RABU
+    { id: '14', noKa: 'KA 2707', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Kalimas (KLM)', jamBerangkat: '06:15 WIB', jamDatang: '-', hari: 'Rabu' },
+    { id: '15', noKa: 'KA 2708', namaKa: 'Container Peti Kemas', relasi: 'Kalimas (KLM) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '08:50 WIB', hari: 'Rabu' },
+    { id: '16', noKa: 'KA 2725', namaKa: 'Semen Indocement', relasi: 'Arjawinangun (AWN) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '11:15 WIB', hari: 'Rabu' },
+    { id: '17', noKa: 'KA 2726', namaKa: 'Semen Indocement', relasi: 'Jakarta Gudang (JAKG) - Arjawinangun (AWN)', jamBerangkat: '13:00 WIB', jamDatang: '-', hari: 'Rabu' },
+    { id: '18', noKa: 'KA 2751', namaKa: 'Batu Bara Logistik', relasi: 'Kertapati (KPT) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '17:30 WIB', hari: 'Rabu' },
+    { id: '19', noKa: 'KA 2752', namaKa: 'Batu Bara Logistik', relasi: 'Jakarta Gudang (JAKG) - Kertapati (KPT)', jamBerangkat: '21:00 WIB', jamDatang: '-', hari: 'Rabu' },
+
+    // KAMIS
+    { id: '20', noKa: 'KA 2709', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Surabaya Pasarturi (SBI)', jamBerangkat: '04:45 WIB', jamDatang: '-', hari: 'Kamis' },
+    { id: '21', noKa: 'KA 2710', namaKa: 'Container Peti Kemas', relasi: 'Surabaya Pasarturi (SBI) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '07:15 WIB', hari: 'Kamis' },
+    { id: '22', noKa: 'KA 2714', namaKa: 'Parcel Logistik Tengah', relasi: 'Jakarta Gudang (JAKG) - Malang (ML)', jamBerangkat: '10:00 WIB', jamDatang: '-', hari: 'Kamis' },
+    { id: '23', noKa: 'KA 2715', namaKa: 'Parcel Logistik Tengah', relasi: 'Malang (ML) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '14:30 WIB', hari: 'Kamis' },
+    { id: '24', noKa: 'KA 2732', namaKa: 'BBM Pertamina Logistik', relasi: 'Jakarta Gudang (JAKG) - Bungamas', jamBerangkat: '17:00 WIB', jamDatang: '-', hari: 'Kamis' },
+
+    // JUMAT
+    { id: '25', noKa: 'KA 2711', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Kalimas (KLM)', jamBerangkat: '05:30 WIB', jamDatang: '-', hari: 'Jumat' },
+    { id: '26', noKa: 'KA 2712', namaKa: 'Container Peti Kemas', relasi: 'Kalimas (KLM) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '08:20 WIB', hari: 'Jumat' },
+    { id: '27', noKa: 'KA 2727', namaKa: 'Semen Indocement', relasi: 'Arjawinangun (AWN) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '10:45 WIB', hari: 'Jumat' },
+    { id: '28', noKa: 'KA 2728', namaKa: 'Semen Indocement', relasi: 'Jakarta Gudang (JAKG) - Arjawinangun (AWN)', jamBerangkat: '13:30 WIB', jamDatang: '-', hari: 'Jumat' },
+    { id: '29', noKa: 'KA 2753', namaKa: 'Batu Bara Logistik', relasi: 'Kertapati (KPT) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '19:15 WIB', hari: 'Jumat' },
+
+    // SABTU
+    { id: '30', noKa: 'KA 2713', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Surabaya Pasarturi (SBI)', jamBerangkat: '06:00 WIB', jamDatang: '-', hari: 'Sabtu' },
+    { id: '31', noKa: 'KA 2714', namaKa: 'Container Peti Kemas', relasi: 'Surabaya Pasarturi (SBI) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '09:00 WIB', hari: 'Sabtu' },
+    { id: '32', noKa: 'KA 2716', namaKa: 'Parcel Logistik Tengah', relasi: 'Jakarta Gudang (JAKG) - Malang (ML)', jamBerangkat: '11:00 WIB', jamDatang: '-', hari: 'Sabtu' },
+    { id: '33', noKa: 'KA 2733', namaKa: 'BBM Pertamina Logistik', relasi: 'Bungamas - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '16:00 WIB', hari: 'Sabtu' },
+
+    // MINGGU
+    { id: '34', noKa: 'KA 2715', namaKa: 'Container Peti Kemas', relasi: 'Jakarta Gudang (JAKG) - Kalimas (KLM)', jamBerangkat: '07:00 WIB', jamDatang: '-', hari: 'Minggu' },
+    { id: '35', noKa: 'KA 2716', namaKa: 'Container Peti Kemas', relasi: 'Kalimas (KLM) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '10:15 WIB', hari: 'Minggu' },
+    { id: '36', noKa: 'KA 2729', namaKa: 'Semen Indocement', relasi: 'Arjawinangun (AWN) - Jakarta Gudang (JAKG)', jamBerangkat: '-', jamDatang: '13:00 WIB', hari: 'Minggu' },
+    { id: '37', noKa: 'KA 2754', namaKa: 'Batu Bara Logistik', relasi: 'Jakarta Gudang (JAKG) - Kertapati (KPT)', jamBerangkat: '17:30 WIB', jamDatang: '-', hari: 'Minggu' }
   ]
 };
 
@@ -158,11 +199,22 @@ app.post("/api/sync-okt", (req, res) => {
 });
 
 app.get("/api/sync-jadwal", (req, res) => {
+  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const todayHari = (req.query.hari as string) || days[new Date().getDay()];
+  
+  const filteredData = syncedJadwalData.data.filter(item => 
+    item.hari === todayHari || item.hari === 'Setiap Hari' || !item.hari
+  );
+
   res.json({
     success: true,
-    message: "Data Jadwal KA berhasil disinkronkan dengan opt-dl-dr-jakartagudang.vercel.app",
+    message: `Data Jadwal KA realisasi hari ${todayHari} berhasil disinkronkan dengan opt-dl-dr-jakartagudang.vercel.app`,
     timestamp: new Date().toISOString(),
-    payload: syncedJadwalData
+    hari: todayHari,
+    payload: {
+      ...syncedJadwalData,
+      data: filteredData
+    }
   });
 });
 

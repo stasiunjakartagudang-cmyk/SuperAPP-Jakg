@@ -1,92 +1,31 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { JadwalKA, Pegawai, SertifikasiRecord } from '../types';
+import React, { useState, useEffect } from 'react';
+import { Pegawai, SertifikasiRecord, Peraturan } from '../types';
 import { base44 } from '../lib/base44Client';
-import { ShieldAlert, Quote, Train, MapPin, GitBranch, BookOpen, Clock, ArrowRight, Award, CheckCircle2, AlertTriangle, PieChart as PieChartIcon, Download } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
+import { ShieldAlert, Quote, MapPin, BookOpen, Clock, ArrowRight, Award, CheckCircle2, AlertTriangle, ExternalLink, Calendar as CalendarIcon, UserCheck } from 'lucide-react';
+import { jadwalDataRaw, assignSchedule, daysArray } from '../utils/scheduleUtils';
 
 interface DashboardTabProps {
   banner: { k3: string; motivasi: string };
-  jadwalList: JadwalKA[];
   pegawaiList: Pegawai[];
+  peraturanList: Peraturan[];
   onNavigate: (tab: string) => void;
 }
 
-export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, pegawaiList, onNavigate }) => {
-  const ks = pegawaiList.find(p => p.jabatan === 'KS') || { nama: 'ERWIN ANDRIADI', nipp: '47083' };
-  const wks = pegawaiList.find(p => p.jabatan === 'WKS') || { nama: 'RIZA FIRDAUSY', nipp: '64936' };
-  const spvPerka = pegawaiList.find(p => p.jabatan === 'SPV ADM PERKA') || { nama: 'MUHAMAD LAHRUDIN', nipp: '49264' };
-  const spvPelkom = pegawaiList.find(p => p.jabatan === 'SPV PELKOM') || { nama: 'AHMAD FARID AZIZ', nipp: '72045' };
-
-  // Under SPV ADM PERKA counts & lists
-  const ppkaList = pegawaiList.filter(p => p.jabatan === 'PPKA');
-  const plrList = pegawaiList.filter(p => p.jabatan === 'PLR');
-  const cplrList = pegawaiList.filter(p => p.jabatan === 'CPLR');
-  const ppkwList = pegawaiList.filter(p => p.jabatan === 'PPKW');
-  const k2List = pegawaiList.filter(p => p.jabatan === 'K2');
-  const pelaksanaList = pegawaiList.filter(p => p.jabatan.includes('Pelaksana') || p.jabatan.includes('Staf') || (!['KS', 'WKS', 'SPV ADM PERKA', 'SPV PELKOM', 'PPKA', 'PLR', 'CPLR', 'PPKW', 'K2'].includes(p.jabatan)));
-
-  const orgCardRef = useRef<HTMLDivElement>(null);
-
-  const handleDownloadPdf = () => {
-    window.print();
-  };
-
-  const renderMemberCard = (member: any, roleTitle: string, bgClass = 'bg-white') => {
-    const initials = member.nama ? member.nama.split(' ').map((n: string) => n[0]).join('').substring(0, 2) : 'PG';
-    return (
-      <div className={`${bgClass} p-3 rounded-xl border border-slate-200 flex items-center space-x-3 text-left shadow-xs`}>
-        <div className="w-10 h-10 rounded-full bg-[#00205B] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden shadow-inner">
-          {member.fotoUrl ? (
-            <img src={member.fotoUrl} alt={member.nama} className="w-full h-full object-cover" />
-          ) : (
-            initials
-          )}
-        </div>
-        <div className="overflow-hidden">
-          <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wide block">{roleTitle}</span>
-          <h5 className="text-xs font-bold text-slate-800 truncate">{member.nama}</h5>
-          <p className="text-[10px] text-slate-500 font-mono">NIPP: {member.nipp || '-'}</p>
-        </div>
-      </div>
-    );
-  };
-
-  const renderUnitMembersList = (unitName: string, members: Pegawai[]) => {
-    return (
-      <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
-        <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
-          <strong className="text-xs text-[#00205B] uppercase font-bold">{unitName}</strong>
-          <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-semibold">{members.length} Personil</span>
-        </div>
-        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-          {members.length === 0 ? (
-            <p className="text-[10px] text-slate-400 italic py-1">Tidak ada personil</p>
-          ) : (
-            members.map(m => {
-              const initials = m.nama.split(' ').map(n => n[0]).join('').substring(0, 2);
-              return (
-                <div key={m.nipp} className="p-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center space-x-2.5 text-left">
-                  <div className="w-7 h-7 rounded-full bg-[#00205B] text-white flex items-center justify-center font-bold text-[10px] shrink-0 overflow-hidden shadow-inner">
-                    {m.fotoUrl ? <img src={m.fotoUrl} alt={m.nama} className="w-full h-full object-cover" /> : initials}
-                  </div>
-                  <div className="overflow-hidden">
-                    <h6 className="text-[11px] font-semibold text-slate-800 truncate">{m.nama}</h6>
-                    <span className="text-[10px] text-slate-500 font-mono">NIPP: {m.nipp}</span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  // Certification data state for dashboard widgets
+export const DashboardTab: React.FC<DashboardTabProps> = ({ 
+  banner, 
+  pegawaiList, 
+  peraturanList,
+  onNavigate 
+}) => {
   const [certRecords, setCertRecords] = useState<SertifikasiRecord[]>([]);
   const [isCertLoading, setIsCertLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState<number>(18); // Default August 18, 2026
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const fetchCerts = async () => {
@@ -132,27 +71,24 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, 
   const expiredPercentage = totalCertCount > 0 ? Math.round((expiredCount / totalCertCount) * 100) : 0;
   const expiringSoonPercentage = totalCertCount > 0 ? Math.round((expiringSoonCount / totalCertCount) * 100) : 0;
 
-  // Pie chart data for active vs expired
-  const activeVsExpiredData = [
-    { name: 'Aktif Berlakunya', value: activeCount, color: '#10b981' },
-    { name: 'Masa Berlaku Habis', value: expiredCount, color: '#ef4444' },
-  ];
+  // Filter and map personnel schedules for selectedDay
+  const targetPersonnel = jadwalDataRaw.filter(p => ["PPKA", "PLR", "CPLR"].includes(p.jabatan));
+  
+  const pagiList: { name: string; nipp: string; jabatan: string; shiftCode: string }[] = [];
+  const siangList: { name: string; nipp: string; jabatan: string; shiftCode: string }[] = [];
+  const malamList: { name: string; nipp: string; jabatan: string; shiftCode: string }[] = [];
 
-  // Certification Type Distribution
-  const typeMap: Record<string, number> = {};
-  certRecords.filter(r => !r.deleted).forEach(r => {
-    const t = r.jenis_sertifikasi || 'Sertifikasi Lainnya';
-    typeMap[t] = (typeMap[t] || 0) + 1;
+  targetPersonnel.forEach(p => {
+    const code = assignSchedule(p.nipp, p.jabatan, selectedDay);
+    if (code === "5" || code === "8") {
+      pagiList.push({ name: p.nama, nipp: p.nipp, jabatan: p.jabatan, shiftCode: code });
+    } else if (code === "6" || code === "9") {
+      siangList.push({ name: p.nama, nipp: p.nipp, jabatan: p.jabatan, shiftCode: code });
+    } else if (code === "7" || code === "10") {
+      malamList.push({ name: p.nama, nipp: p.nipp, jabatan: p.jabatan, shiftCode: code });
+    }
   });
 
-  const typeDistributionData = Object.keys(typeMap).map(key => ({
-    name: key.length > 25 ? key.substring(0, 22) + '...' : key,
-    fullName: key,
-    count: typeMap[key],
-    percentage: totalCertCount > 0 ? Math.round((typeMap[key] / totalCertCount) * 100) : 0
-  }));
-
-  const COLORS = ['#00205B', '#10b981', '#f97316', '#3b82f6', '#8b5cf6', '#ec4899'];
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -303,59 +239,163 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Jadwal Keberangkatan & Kedatangan KA */}
-        <div className="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-          <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#00205B] flex items-center justify-center">
-                <Train className="w-4 h-4" />
-              </div>
-              <h3 className="font-bold text-[#00205B] text-base">Jadwal Keberangkatan & Kedatangan KA</h3>
+      {/* LAPORAN PETUGAS PPKA, PLR, & CPLR (3 DINAS: PAGI, SIANG, MALAM) - SYNCHRONIZED */}
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#00205B] flex items-center justify-center">
+              <Clock className="w-5 h-5" />
             </div>
-            <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full">
-              Live Update
-            </span>
+            <div>
+              <h3 className="font-bold text-[#00205B] text-lg">Laporan Petugas PPKA, PLR, & CPLR (3 Shift Dinas)</h3>
+              <p className="text-xs text-slate-500">Sinkronisasi real-time dengan menu Jadwal Dinas SDM (Bulan Agustus 2026)</p>
+            </div>
           </div>
 
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 text-slate-500 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-100">
-                  <th className="py-3 px-4">No KA</th>
-                  <th className="py-3 px-4">Nama KA</th>
-                  <th className="py-3 px-4">Relasi</th>
-                  <th className="py-3 px-4">Jam Berangkat</th>
-                  <th className="py-3 px-4">Jam Datang</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {jadwalList.map((j) => (
-                  <tr key={j.id} className="hover:bg-slate-50 transition">
-                    <td className="py-3.5 px-4 font-bold text-[#00205B]">{j.noKa}</td>
-                    <td className="py-3.5 px-4 text-slate-800 font-semibold">{j.namaKa}</td>
-                    <td className="py-3.5 px-4 text-slate-600 text-xs">{j.relasi}</td>
-                    <td className="py-3.5 px-4 text-slate-700 font-semibold text-xs">
-                      <span className="inline-flex items-center text-blue-700 font-medium">
-                        <Clock className="w-3.5 h-3.5 mr-1 text-blue-600" />
-                        {j.jamBerangkat || '-'}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-semibold text-xs">
-                      <span className="inline-flex items-center text-emerald-700 font-medium">
-                        <Clock className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-                        {j.jamDatang || '-'}
-                      </span>
-                    </td>
-                  </tr>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Live Clock & Date Badge */}
+            <div className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold flex items-center space-x-2">
+              <CalendarIcon className="w-3.5 h-3.5 text-[#00205B]" />
+              <span>{currentTime.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              <span className="text-[#F26522] font-mono font-bold">| {currentTime.toLocaleTimeString('id-ID')}</span>
+            </div>
+
+            {/* Date Selector for August 2026 Schedule Realization */}
+            <div className="flex items-center space-x-2 bg-blue-50 px-3 py-1 rounded-xl border border-blue-200">
+              <span className="text-xs font-bold text-[#00205B]">Tanggal:</span>
+              <select 
+                value={selectedDay} 
+                onChange={(e) => setSelectedDay(Number(e.target.value))}
+                className="bg-white text-xs font-bold text-blue-900 px-2 py-1 rounded-lg border border-blue-300 focus:outline-none"
+              >
+                {daysArray.map(d => (
+                  <option key={d} value={d}>Agustus {d}, 2026</option>
                 ))}
-              </tbody>
-            </table>
+              </select>
+            </div>
           </div>
         </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* DINAS PAGI */}
+          <div className="bg-gradient-to-br from-blue-50/70 to-white p-5 rounded-2xl border border-blue-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <span className="px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg shadow-xs">
+                  ☀️ Dinas Pagi
+                </span>
+                <span className="text-[11px] text-blue-800 font-mono font-semibold bg-blue-100 px-2 py-0.5 rounded">
+                  PPKA: 06:00-14:00 | PLR/CPLR: 08:00-16:00
+                </span>
+              </div>
+              <div className="space-y-2.5 mt-3 max-h-72 overflow-y-auto pr-1">
+                {pagiList.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic py-4 text-center">Tidak ada petugas Dinas Pagi pada tanggal ini.</p>
+                ) : (
+                  pagiList.map((item, idx) => (
+                    <div key={idx} className="bg-white p-3 rounded-xl border border-blue-100 shadow-xs flex justify-between items-center text-xs">
+                      <div>
+                        <div className="font-bold text-[#00205B]">{item.name}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">NIPP: {item.nipp}</div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        item.jabatan === 'PPKA' ? 'bg-blue-100 text-blue-800' : 
+                        item.jabatan === 'PLR' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800'
+                      }`}>
+                        {item.jabatan}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-blue-100 flex items-center justify-between text-[11px] text-slate-600 font-medium">
+              <span>Total Bertugas: {pagiList.length} Personil</span>
+              <span className="text-blue-700 font-bold">Agustus {selectedDay}</span>
+            </div>
+          </div>
+
+          {/* DINAS SIANG */}
+          <div className="bg-gradient-to-br from-amber-50/70 to-white p-5 rounded-2xl border border-amber-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <span className="px-3 py-1 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-xs">
+                  🌤️ Dinas Siang
+                </span>
+                <span className="text-[11px] text-amber-800 font-mono font-semibold bg-amber-100 px-2 py-0.5 rounded">
+                  PPKA: 14:00-22:00 | PLR/CPLR: 16:00-00:00
+                </span>
+              </div>
+              <div className="space-y-2.5 mt-3 max-h-72 overflow-y-auto pr-1">
+                {siangList.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic py-4 text-center">Tidak ada petugas Dinas Siang pada tanggal ini.</p>
+                ) : (
+                  siangList.map((item, idx) => (
+                    <div key={idx} className="bg-white p-3 rounded-xl border border-amber-100 shadow-xs flex justify-between items-center text-xs">
+                      <div>
+                        <div className="font-bold text-[#00205B]">{item.name}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">NIPP: {item.nipp}</div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        item.jabatan === 'PPKA' ? 'bg-blue-100 text-blue-800' : 
+                        item.jabatan === 'PLR' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800'
+                      }`}>
+                        {item.jabatan}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-[11px] text-slate-600 font-medium">
+              <span>Total Bertugas: {siangList.length} Personil</span>
+              <span className="text-amber-700 font-bold">Agustus {selectedDay}</span>
+            </div>
+          </div>
+
+          {/* DINAS MALAM */}
+          <div className="bg-gradient-to-br from-purple-50/70 to-white p-5 rounded-2xl border border-purple-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <span className="px-3 py-1 bg-purple-600 text-white text-xs font-bold rounded-lg shadow-xs">
+                  🌙 Dinas Malam
+                </span>
+                <span className="text-[11px] text-purple-800 font-mono font-semibold bg-purple-100 px-2 py-0.5 rounded">
+                  PPKA: 22:00-06:00 | PLR/CPLR: 00:00-08:00
+                </span>
+              </div>
+              <div className="space-y-2.5 mt-3 max-h-72 overflow-y-auto pr-1">
+                {malamList.length === 0 ? (
+                  <p className="text-xs text-slate-400 italic py-4 text-center">Tidak ada petugas Dinas Malam pada tanggal ini.</p>
+                ) : (
+                  malamList.map((item, idx) => (
+                    <div key={idx} className="bg-white p-3 rounded-xl border border-purple-100 shadow-xs flex justify-between items-center text-xs">
+                      <div>
+                        <div className="font-bold text-[#00205B]">{item.name}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">NIPP: {item.nipp}</div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        item.jabatan === 'PPKA' ? 'bg-blue-100 text-blue-800' : 
+                        item.jabatan === 'PLR' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800'
+                      }`}>
+                        {item.jabatan}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-purple-100 flex items-center justify-between text-[11px] text-slate-600 font-medium">
+              <span>Total Bertugas: {malamList.length} Personil</span>
+              <span className="text-purple-700 font-bold">Agustus {selectedDay}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Peta Jalur KA Pulau Jawa */}
-        <div className="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
           <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center space-x-2.5">
               <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
@@ -363,11 +403,11 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, 
               </div>
               <h3 className="font-bold text-[#00205B] text-base">Peta Jalur KA Pulau Jawa</h3>
             </div>
-            <span className="text-xs text-slate-500">Lintas Utama Daop 1</span>
+            <span className="text-xs text-slate-500">Lintas Utama Daop 1 Jakarta</span>
           </div>
 
-          <div className="p-5 flex-1 flex flex-col justify-center bg-slate-50/30">
-            <div className="relative w-full aspect-[16/9] flex items-center justify-center">
+          <div className="p-6 flex flex-col justify-center bg-slate-50/30 flex-1">
+            <div className="relative w-full max-w-3xl mx-auto aspect-[16/8] flex items-center justify-center">
               <svg viewBox="0 0 600 220" className="w-full h-full rounded-xl bg-slate-900 border border-slate-800 shadow-inner">
                 {/* Java Map Outline Mock */}
                 <path d="M 30,110 Q 150,80 300,100 T 570,120 L 550,160 Q 350,170 180,150 Z" fill="#1e293b" stroke="#334155" strokeWidth="2"/>
@@ -392,7 +432,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, 
               </svg>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 mt-4 text-[11px] text-slate-600 text-center font-medium">
+            <div className="grid grid-cols-3 gap-2 mt-4 text-xs text-slate-600 text-center font-medium max-w-md mx-auto">
               <div className="flex items-center justify-center space-x-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
                 <span>Lintas Utara</span>
@@ -408,93 +448,15 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, 
             </div>
           </div>
         </div>
-      </div>
 
-      {/* STRUKTUR ORGANISASI & PERATURAN UTAMA */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-50/50">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <GitBranch className="w-4 h-4" />
-              </div>
-              <h3 className="font-bold text-[#00205B] text-base">Struktur Organisasi Stasiun (KSB, WKSB, SPV & Unit Kerja)</h3>
-            </div>
-            <div className="flex items-center space-x-2">
-              <button 
-                onClick={handleDownloadPdf}
-                className="px-3.5 py-1.5 bg-[#00205B] hover:bg-[#003085] text-white rounded-xl text-xs font-semibold flex items-center shadow-sm transition"
-              >
-                <Download className="w-3.5 h-3.5 mr-1.5" /> Download PDF Struktur
-              </button>
-            </div>
-          </div>
-
-          <div ref={orgCardRef} className="p-6 bg-white text-center space-y-6">
-            <div className="text-center pb-3 border-b border-slate-100 mb-2">
-              <h4 className="font-extrabold text-[#00205B] text-sm uppercase tracking-wider">STRUKTUR ORGANISASI STASIUN BESAR B JAKARTAGUDANG</h4>
-              <p className="text-[11px] text-slate-500">PT Kereta Api Indonesia (Persero) • Daop 1 Jakarta</p>
-            </div>
-
-            {/* KSB (Kepala Stasiun Besar) Node */}
-            <div className="flex justify-center">
-              <div className="w-full max-w-sm">
-                {renderMemberCard(ks, 'KSB (Kepala Stasiun Besar)', 'bg-blue-50/80 border-blue-200 shadow-sm')}
-              </div>
-            </div>
-
-            <div className="flex justify-center">
-              <div className="w-0.5 h-5 bg-slate-300"></div>
-            </div>
-
-            {/* WKSB (Wakil Kepala Stasiun Besar) Node */}
-            <div className="flex justify-center">
-              <div className="w-full max-w-sm">
-                {renderMemberCard(wks, 'WKSB (Wakil Kepala Stasiun Besar)', 'bg-slate-50 border-slate-200')}
-              </div>
-            </div>
-
-            <div className="flex justify-center">
-              <div className="w-0.5 h-5 bg-slate-300"></div>
-            </div>
-
-            {/* Divided into 2: SPV ADM PERKA and SPV PELKOM */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-              {/* SPV PELKOM Branch */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center space-y-3 shadow-xs">
-                {renderMemberCard(spvPelkom, 'Supervisor Pelayanan & Komersil (SPV PELKOM)', 'bg-white')}
-                <div className="pt-2 border-t border-slate-200">
-                  {renderUnitMembersList('Unit K2 (Keamanan & Ketertiban)', k2List)}
-                </div>
-              </div>
-
-              {/* SPV ADM PERKA Branch */}
-              <div className="bg-blue-50/40 p-4 rounded-xl border border-blue-200 text-center space-y-3 shadow-xs">
-                {renderMemberCard(spvPerka, 'Supervisor Administrasi & Perka (SPV ADM PERKA)', 'bg-white')}
-                <div className="pt-2 border-t border-blue-200/60 space-y-3">
-                  <span className="text-[11px] font-extrabold text-[#00205B] block uppercase tracking-wide">Membawahi 5 Unit Kerja:</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {renderUnitMembersList('Unit PPKA', ppkaList)}
-                    {renderUnitMembersList('Unit PLR', plrList)}
-                    {renderUnitMembersList('Unit CPLR', cplrList)}
-                    {renderUnitMembersList('Unit PPKW', ppkwList)}
-                  </div>
-                  <div className="pt-1">
-                    {renderUnitMembersList('Unit Pelaksana & Staf', pelaksanaList)}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        {/* Peraturan Widget */}
         <div className="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
           <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
             <div className="flex items-center space-x-2.5">
               <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
                 <BookOpen className="w-4 h-4" />
               </div>
-              <h3 className="font-bold text-[#00205B] text-base">Peraturan Utama</h3>
+              <h3 className="font-bold text-[#00205B] text-base">Peraturan</h3>
             </div>
             <button 
               onClick={() => onNavigate('peraturan')}
@@ -506,36 +468,33 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({ banner, jadwalList, 
 
           <div className="p-5 flex-1 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded mb-1 inline-block">PD</span>
-                  <h4 className="text-xs font-semibold text-slate-800">PD 3 Operasi Kereta Api</h4>
+              {peraturanList.slice(0, 4).map((p) => (
+                <div key={p.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded mb-1 inline-block">{p.kategori}</span>
+                    <h4 className="text-xs font-semibold text-slate-800">{p.judul}</h4>
+                  </div>
+                  <div className="flex items-center space-x-2 shrink-0">
+                    <span className="text-[11px] text-slate-500">{p.ukuran}</span>
+                    <a 
+                      href={p.driveUrl || 'https://drive.google.com/drive/folders/16kiyh0JtSgIOXrqSIHPF_wmlQgisEDMI'}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium rounded-lg inline-flex items-center shadow-xs transition"
+                      title="Lihat Dokumen"
+                    >
+                      <ExternalLink className="w-3 h-3 mr-1" /> Lihat
+                    </a>
+                  </div>
                 </div>
-                <span className="text-[11px] text-slate-500">4.2 MB</span>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded mb-1 inline-block">SOP</span>
-                  <h4 className="text-xs font-semibold text-slate-800">SOP Sinyal SIL-2</h4>
-                </div>
-                <span className="text-[11px] text-slate-500">1.8 MB</span>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-red-100 text-red-800 rounded mb-1 inline-block">PDPS</span>
-                  <h4 className="text-xs font-semibold text-slate-800">BPS Stasiun Jakartagudang</h4>
-                </div>
-                <span className="text-[11px] text-slate-500">12.5 MB</span>
-              </div>
+              ))}
             </div>
 
             <button 
               onClick={() => onNavigate('peraturan')}
-              className="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition text-center"
+              className="mt-4 w-full py-2.5 bg-[#00205B] hover:bg-[#003085] text-white text-xs font-semibold rounded-xl transition text-center shadow-sm"
             >
-              Buka Repositori Peraturan Dinas
+              Buka Repositori Peraturan Lengkap
             </button>
           </div>
         </div>

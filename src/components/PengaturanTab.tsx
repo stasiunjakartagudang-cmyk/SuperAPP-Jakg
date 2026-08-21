@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Peraturan, Pegawai } from '../types';
-import { Settings, Sliders, FileUp, UserCog, Check, ChevronDown, ChevronUp, Link as LinkIcon, Upload, Shield, Award } from 'lucide-react';
+import { Peraturan, Pegawai, OktShift } from '../types';
+import { Settings, Sliders, FileUp, UserCog, Check, ChevronDown, ChevronUp, Link as LinkIcon, Upload, Shield, Award, FileSpreadsheet } from 'lucide-react';
+import { GoogleSyncSection } from './GoogleSyncSection';
 
 interface PengaturanTabProps {
   banner: { k3: string; motivasi: string };
@@ -9,14 +10,17 @@ interface PengaturanTabProps {
   onAddPeraturan: (p: Peraturan) => void;
   pegawaiList: Pegawai[];
   onUpdatePegawai: (p: Pegawai) => void;
+  oktList: OktShift[];
 }
 
 export const PengaturanTab: React.FC<PengaturanTabProps> = ({
   banner,
   onUpdateBanner,
+  peraturanList,
   onAddPeraturan,
   pegawaiList,
-  onUpdatePegawai
+  onUpdatePegawai,
+  oktList
 }) => {
   // Accordion open states
   const [openSection, setOpenSection] = useState<string | null>('banner');
@@ -345,7 +349,37 @@ export const PengaturanTab: React.FC<PengaturanTabProps> = ({
             </form>
           )}
         </div>
+
+        {/* SECTION 4: GOOGLE SHEETS & DRIVE BACKUP & SYNC */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition">
+          <button 
+            onClick={() => toggleSection('sync')}
+            className="w-full p-5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between transition text-left"
+          >
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <FileSpreadsheet className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-bold text-[#00205B] text-sm md:text-base">4. Sinkronisasi & Backup ke Google Sheets & Drive</h3>
+                <p className="text-xs text-slate-500">Backup otomatis seluruh data stasiun ke akun stasiunjakartagudang@gmail.com</p>
+              </div>
+            </div>
+            {openSection === 'sync' ? <ChevronUp className="w-5 h-5 text-slate-500" /> : <ChevronDown className="w-5 h-5 text-slate-500" />}
+          </button>
+
+          {openSection === 'sync' && (
+            <div className="p-6 border-t border-slate-100 animate-in fade-in">
+              <GoogleSyncSection 
+                peraturanList={peraturanList}
+                pegawaiList={pegawaiList}
+                oktList={oktList}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 };
+

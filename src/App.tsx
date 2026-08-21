@@ -75,6 +75,14 @@ export default function App() {
     setPeraturanList(prev => [newPeraturan, ...prev]);
   };
 
+  const handleUpdatePeraturan = (updated: Peraturan) => {
+    setPeraturanList(prev => prev.map(p => p.id === updated.id ? updated : p));
+  };
+
+  const handleDeletePeraturan = (id: string) => {
+    setPeraturanList(prev => prev.filter(p => p.id !== id));
+  };
+
   return (
     <div className="min-h-screen bg-[#F1F5F9] text-slate-800 flex flex-col">
       {/* Top Navigation & Brand Header */}
@@ -124,6 +132,7 @@ export default function App() {
             banner={banner} 
             jadwalList={jadwalList} 
             pegawaiList={pegawaiList} 
+            peraturanList={peraturanList}
             onNavigate={setCurrentTab} 
           />
         )}
@@ -151,7 +160,11 @@ export default function App() {
         )}
 
         {currentTab === 'peraturan' && (
-          <PeraturanTab peraturanList={peraturanList} />
+          <PeraturanTab 
+            peraturanList={peraturanList} 
+            onUpdatePeraturan={handleUpdatePeraturan}
+            onDeletePeraturan={handleDeletePeraturan}
+          />
         )}
 
         {currentTab === 'pengaturan' && (
@@ -162,6 +175,7 @@ export default function App() {
             onUpdatePegawai={handleUpdatePegawai}
             peraturanList={peraturanList}
             onAddPeraturan={handleAddPeraturan}
+            oktList={oktList}
           />
         )}
       </main>
